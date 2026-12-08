@@ -1,4 +1,5 @@
-const CACHE_NAME = "ha-vino-wset-v3";
+```javascript
+const CACHE_NAME = "ha-vino-wset-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-512.png", "./banner.jpg"];
 
 self.addEventListener("install", (event) => {
@@ -19,10 +20,18 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return (
-        cached ||
-        fetch(event.request).catch(() => caches.match("./index.html"))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && event.request.method === "GET") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then((c) => c || caches.match("./index.html")))
+  );
+});
+```
       );
     })
   );
